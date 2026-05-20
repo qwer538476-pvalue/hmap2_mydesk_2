@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>마이 데스크 — H_map 2.0 (2안)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Apple SD Gothic Neo','Noto Sans KR',-apple-system,sans-serif;background:#eeecea;color:#1a1917;font-size:13px;display:flex;min-height:100vh;}
+.sidebar{width:148px;min-height:100vh;background:#0d4a38;flex-shrink:0;padding:14px 0;}
+.sidebar-logo{padding:6px 13px 16px;font-size:14px;font-weight:700;color:#fff;border-bottom:1px solid rgba(255,255,255,0.1);margin-bottom:8px;}
+.sidebar-logo span{color:#5dcaa5;}
+.sidebar-label{font-size:9px;color:rgba(255,255,255,0.3);padding:3px 13px;letter-spacing:.08em;text-transform:uppercase;}
+.sidebar-item{padding:6px 13px;font-size:11px;color:rgba(255,255,255,0.5);}
+.sidebar-item.active{background:rgba(93,202,165,0.15);color:#5dcaa5;font-weight:500;}
+.sidebar-section{padding:6px 0;}
+.main{flex:1;padding:20px 24px;min-width:0;}
+.top-bar{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;}
+.page-title{font-size:20px;font-weight:700;letter-spacing:-.02em;}
+.page-time{font-size:11px;color:#888780;margin-top:2px;}
+.top-actions{display:flex;gap:6px;align-items:center;}
+.top-btn{font-size:11px;color:#5a5854;background:#fff;border:0.5px solid #e4e2dc;border-radius:5px;padding:4px 10px;}
+.v-badge{font-size:10px;font-weight:700;background:#e8b400;color:#1a1917;padding:2px 9px;border-radius:100px;}
+
+.kpi-card{background:#fff;border:0.5px solid #e4e2dc;border-radius:8px;padding:12px 13px;}
+.kpi-card.hi{border-color:#9fe1cb;background:#f7fdfa;}
+.kpi-badge{font-size:9px;font-weight:600;padding:1px 6px;border-radius:100px;background:#e1f5ee;color:#0f6e56;display:inline-block;margin-bottom:4px;}
+.kpi-label{font-size:10px;color:#888780;margin-bottom:4px;}
+.kpi-value{font-size:18px;font-weight:700;letter-spacing:-.02em;margin-bottom:5px;line-height:1;}
+.kpi-div{width:100%;height:0.5px;background:#e4e2dc;margin:5px 0;}
+.kpi-change{font-size:10px;color:#888780;display:flex;flex-direction:column;gap:1px;}
+.up{color:#1d7a4a;}.dn{color:#c0392b;}
+
+.card{background:#fff;border:0.5px solid #e4e2dc;border-radius:8px;padding:13px;}
+.card-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;}
+.card-title{font-size:12px;font-weight:500;}
+.card-more{font-size:10px;color:#1d9e75;cursor:pointer;}
+.legend{display:flex;gap:10px;margin-bottom:6px;flex-wrap:wrap;}
+.li{display:flex;align-items:center;gap:4px;font-size:10px;color:#5a5854;}
+.ld{width:7px;height:7px;border-radius:2px;flex-shrink:0;}
+
+.table-card{background:#fff;border:0.5px solid #e4e2dc;border-radius:8px;overflow:hidden;}
+.table-header{display:flex;justify-content:space-between;align-items:center;padding:11px 13px 0;}
+.table-title{font-size:12px;font-weight:500;}
+.tabs{display:flex;padding:8px 13px 0;gap:2px;border-bottom:0.5px solid #e4e2dc;}
+.tab{font-size:11px;padding:5px 10px;border-radius:5px 5px 0 0;cursor:pointer;color:#888780;border:0.5px solid transparent;border-bottom:none;margin-bottom:-.5px;}
+.tab.active{background:#fff;color:#0f6e56;font-weight:500;border-color:#e4e2dc;border-bottom-color:#fff;}
+.tc{display:none;}.tc.active{display:block;}
+.note-bar{background:#f7fdfa;border-top:0.5px solid #9fe1cb;padding:6px 13px;font-size:10px;color:#0f6e56;}
+table.at{width:100%;border-collapse:collapse;}
+table.at th{font-size:10px;color:#888780;font-weight:500;padding:6px 10px;background:#f9f8f5;border-bottom:0.5px solid #e4e2dc;text-align:left;white-space:nowrap;}
+table.at td{font-size:11px;padding:8px 10px;border-bottom:0.5px solid #f0efe9;vertical-align:middle;}
+table.at tr:last-child td{border-bottom:none;}
+table.at tr:hover td{background:#fafaf8;}
+.art-title{line-height:1.4;color:#1a1917;max-width:300px;}
+.mv{font-weight:500;text-align:right;white-space:nowrap;}
+tr.surge td{background:#fffdf5;}tr.surge td:first-child{border-left:3px solid #e8b400;}
+tr.warn td{background:#fffafa;}tr.warn td:first-child{border-left:3px solid #e8a0a0;}
+.pt{font-size:9px;font-weight:600;padding:2px 7px;border-radius:100px;white-space:nowrap;}
+.t-p{background:#e1f5ee;color:#0f6e56;}.t-d{background:#e6f1fb;color:#185fa5;}.t-c{background:#faeeda;color:#854f0b;}.t-w{background:#fcebeb;color:#a32d2d;}
+.at-tag{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:600;padding:2px 7px;border-radius:100px;white-space:nowrap;cursor:pointer;}
+.at-f{background:#fdf4d4;color:#7a5c00;border:0.5px solid #e8d080;}
+.at-l{background:#e6f1fb;color:#185fa5;border:0.5px solid #aac8e8;}
+.at-i{background:#fce8e8;color:#a32d2d;border:0.5px solid #e8a0a0;}
+.at-s{background:#fff3cd;color:#856404;border:0.5px solid #e8c000;}
+
+.anno-box{position:absolute;border:2.5px dashed #e8b400;border-radius:10px;pointer-events:none;z-index:10;}
+.anno-row{margin-top:8px;margin-bottom:12px;display:flex;}
+.anno-row.right{justify-content:flex-end;}
+.anno-lbl{background:#1a1917;color:#fff;font-size:13px;font-weight:600;padding:7px 14px;border-radius:6px;line-height:1.6;box-shadow:0 2px 10px rgba(0,0,0,.18);display:inline-block;}
+.anno-lbl .sub{font-size:11px;font-weight:400;color:rgba(255,255,255,.6);display:block;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-logo">HERB <span>·</span></div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">뉴스데스크</div>
+    <div class="sidebar-item">보고 및 계획</div>
+    <div class="sidebar-item">기사 생산</div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">통계</div>
+    <div class="sidebar-item active">마이데스크</div>
+    <div class="sidebar-item">닷컴 운영 분석</div>
+    <div class="sidebar-item">일일 리포트</div>
+    <div class="sidebar-item">트렌드 분석</div>
+    <div class="sidebar-item">기사 생산 현황</div>
+    <div class="sidebar-item">기사 분석</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="top-bar">
+    <div>
+      <div class="page-title">마이 데스크</div>
+      <div class="page-time">2026-05-18 13:24:47</div>
+    </div>
+    <div class="top-actions">
+      <span class="v-badge">2안</span>
+      <button class="top-btn">내 보관함</button>
+      <button class="top-btn">작성중 0건</button>
+    </div>
+  </div>
+
+  <!-- 1행: 방문자·PV 카드 + 추세 -->
+  <div style="position:relative;">
+    <div style="display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px;" id="pv-row">
+      <div class="kpi-card">
+        <div class="kpi-label">방문자</div>
+        <div class="kpi-value">116,415</div>
+        <div class="kpi-div"></div>
+        <div class="kpi-change"><span>어제 동시간 <span class="up">▲ 3.53%</span></span><span>4주 동요일 <span class="up">▲ 13.34%</span></span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">페이지뷰</div>
+        <div class="kpi-value">178,383</div>
+        <div class="kpi-div"></div>
+        <div class="kpi-change"><span>어제 동시간 <span class="up">▲ 1.99%</span></span><span>4주 동요일 <span class="up">▲ 15.55%</span></span></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">방문자 · PV 추세 (14일)</span>
+          <span class="card-more">자세히 ›</span>
+        </div>
+        <div class="legend">
+          <span class="li"><span style="width:13px;height:0;border-top:2px solid #1a1917;display:inline-block;vertical-align:middle"></span><span style="margin-left:3px">PV</span></span>
+          <span class="li"><span style="width:13px;height:0;border-top:2px dashed #4285f4;display:inline-block;vertical-align:middle"></span><span style="margin-left:3px">방문자</span></span>
+        </div>
+        <div style="position:relative;width:100%;height:80px;"><canvas id="chartPV"></canvas></div>
+      </div>
+    </div>
+    <div id="pv-box" class="anno-box"></div>
+  </div>
+  <div class="anno-row right">
+    <div class="anno-lbl">방문자·PV 카드 + 14일 추세 짝으로 배치<span class="sub">수치 → 흐름 한 행에서 연결</span></div>
+  </div>
+
+  <!-- 2행: 유입경로별 PV 추세 -->
+  <div style="position:relative;">
+    <div class="card" id="src-card">
+      <div class="card-header">
+        <span class="card-title">유입경로별 PV 추세 (14일)</span>
+        <span class="card-more">자세히 ›</span>
+      </div>
+      <div class="legend">
+        <span class="li"><span class="ld" style="background:#0f6e56"></span>직접유입</span>
+        <span class="li"><span class="ld" style="background:#5dcaa5"></span>한국일보</span>
+        <span class="li"><span class="ld" style="background:#03c75a"></span>네이버</span>
+        <span class="li"><span class="ld" style="background:#4285f4"></span>구글</span>
+        <span class="li"><span class="ld" style="background:#f4a400"></span>다음</span>
+        <span class="li"><span class="ld" style="background:#aaa9a5"></span>기타</span>
+      </div>
+      <div style="position:relative;width:100%;height:130px;"><canvas id="chartSrc"></canvas></div>
+    </div>
+    <div id="src-box" class="anno-box"></div>
+  </div>
+  <div class="anno-row right">
+    <div class="anno-lbl">유입경로별 PV 막대(오늘) → 14일 시계열로 교체<span class="sub">직접유입·한국일보·네이버·구글·다음·기타 6개 경로</span></div>
+  </div>
+
+  <!-- 3행: H-index 카드 3개 -->
+  <div style="position:relative;">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;" id="hi-row">
+      <div class="kpi-card hi" id="hi-c1">
+        <div class="kpi-badge">H-index</div>
+        <div class="kpi-label">기사 조회시간</div>
+        <div class="kpi-value">1:12</div>
+        <div class="kpi-div"></div>
+        <div class="kpi-change"><span>어제 평균 <span class="up">▲ 18.72%</span></span><span>4주 동요일 <span class="up">▲ 6.97%</span></span></div>
+      </div>
+      <div class="kpi-card hi">
+        <div class="kpi-badge">H-index</div>
+        <div class="kpi-label">열독률</div>
+        <div class="kpi-value">64.2%</div>
+        <div class="kpi-div"></div>
+        <div class="kpi-change"><span>어제 평균 <span class="dn">▼ 2.14%</span></span><span>4주 동요일 <span class="up">▲ 1.83%</span></span></div>
+      </div>
+      <div class="kpi-card hi" id="hi-c3">
+        <div class="kpi-badge">H-index</div>
+        <div class="kpi-label">재순환율</div>
+        <div class="kpi-value">42.3%</div>
+        <div class="kpi-div"></div>
+        <div class="kpi-change"><span>어제 평균 <span class="dn">▼ 5.21%</span></span><span>4주 동요일 <span class="dn">▼ 3.44%</span></span></div>
+      </div>
+    </div>
+    <div id="hi-box" class="anno-box"></div>
+  </div>
+  <div class="anno-row right">
+    <div class="anno-lbl">H-index 지표 3개 신규 추가<span class="sub">기존 평균기사소비시간·완독률 → 조회시간·열독률·재순환율로 세분화</span></div>
+  </div>
+
+  <!-- 4행: Top 10 기사 현황 -->
+  <div style="position:relative;">
+    <div class="table-card">
+      <div class="table-header">
+        <span class="table-title">Top 10 기사 현황</span>
+        <span class="card-more">자세히 ›</span>
+      </div>
+      <div class="tabs" id="tab-row">
+        <div class="tab active" onclick="st(0)">조회시간 · 열독률 상위</div>
+        <div class="tab" onclick="st(1)">재순환율 상위</div>
+        <div class="tab" onclick="st(2)">조회수 대비 H-index 낮은 기사</div>
+      </div>
+
+      <div class="tc active" id="t0">
+        <table class="at">
+          <thead><tr><th>#</th><th>제목</th><th>기자</th><th style="text-align:right">조회시간</th><th style="text-align:right">열독률</th><th style="text-align:right">재순환율</th><th style="text-align:right">조회수</th><th>다음 액션</th></tr></thead>
+          <tbody>
+            <tr><td style="color:#c8c5bc;font-size:11px">1</td><td class="art-title">50년 전 집 주소가 입에서 줄줄..날 버린 한국에서 입양 가족 1000건 이어왔다 [人터뷰]</td><td style="color:#888780;font-size:10px;white-space:nowrap">사회부 이재명</td><td class="mv">30,385분</td><td class="mv">78.4%</td><td class="mv">51.2%</td><td class="mv">10,182</td><td><span class="at-tag at-f">✎ 후속기사 타이밍</span></td></tr>
+            <tr><td style="color:#c8c5bc;font-size:11px">2</td><td class="art-title">"지금 이재명이 오만 짓을 다 하는데..." 사이보수 결집에 불꽃튀는 경남 [로포]</td><td style="color:#888780;font-size:10px;white-space:nowrap">정치부 김소희</td><td class="mv">9,354분</td><td class="mv">71.2%</td><td class="mv">44.8%</td><td class="mv">9,220</td><td><span class="at-tag at-l">⊕ 관련기사 연결</span></td></tr>
+            <tr class="surge"><td style="color:#c8c5bc;font-size:11px">3</td><td class="art-title">"숨도 못 쉬고 화장실도 못 가" 삼전 노조 파업 강행 의지<div style="margin-top:3px"><span class="at-tag at-s">↑ 지금 급상승 +340%</span></div></td><td style="color:#888780;font-size:10px;white-space:nowrap">사회정책부 강지수</td><td class="mv">9,433분</td><td class="mv">69.8%</td><td class="mv">43.5%</td><td class="mv">6,144</td><td><span class="at-tag at-f">✎ 후속기사 타이밍</span></td></tr>
+            <tr><td style="color:#c8c5bc;font-size:11px">4</td><td class="art-title">강남서 시작된 '보수 결집' 서울 덮힐라...정원오, 삼성역 부실공사로 오세훈 정조준</td><td style="color:#888780;font-size:10px;white-space:nowrap">정치부 이서희</td><td class="mv">5,537분</td><td class="mv">66.3%</td><td class="mv">47.1%</td><td class="mv">6,151</td><td><span class="at-tag at-l">⊕ 관련기사 연결</span></td></tr>
+            <tr><td style="color:#c8c5bc;font-size:11px">5</td><td class="art-title">첫 직장은 무조건 대기업?...중소 입사 후 '점프'가 고연봉 가능성 더 높다</td><td style="color:#888780;font-size:10px;white-space:nowrap">사회정책부 강지수</td><td class="mv">9,144분</td><td class="mv">67.1%</td><td class="mv">38.9%</td><td class="mv">5,144</td><td><span class="at-tag at-l">⊕ 관련기사 연결</span></td></tr>
+            <tr><td style="color:#c8c5bc;font-size:11px">6</td><td class="art-title">故 최진실 딸 최환희, 유재석 축의금 공개... 초대 없이 조용히 전달</td><td style="color:#888780;font-size:10px;white-space:nowrap">스타한국 우다빈</td><td class="mv">4,821분</td><td class="mv">63.5%</td><td class="mv">36.2%</td><td class="mv">13,593</td><td><span class="at-tag at-l">⊕ 관련기사 연결</span></td></tr>
+            <tr><td style="color:#c8c5bc;font-size:11px">7</td><td class="art-title">"버스나 놔주자" 한숨 짓는 평택.. 당 대표 3명 총출동에도 표심은 오리무중 [로포]</td><td style="color:#888780;font-size:10px;white-space:nowrap">정치부 신현주</td><td class="mv">4,190분</td><td class="mv">61.8%</td><td class="mv">35.7%</td><td class="mv">10,370</td><td><span class="pt t-d" style="font-size:9px;">심독형</span></td></tr>
+            <tr><td style="color:#c8c5bc;font-size:11px">8</td><td class="art-title">파업 D-2 삼성전자 노사, 오후 7시 데드라인 두고 최후 담판 시작</td><td style="color:#888780;font-size:10px;white-space:nowrap">사회정책부 강지수</td><td class="mv">3,988분</td><td class="mv">59.4%</td><td class="mv">31.0%</td><td class="mv">7,498</td><td><span class="at-tag at-f">✎ 후속기사 타이밍</span></td></tr>
+            <tr><td style="color:#c8c5bc;font-size:11px">9</td><td class="art-title">김민종, 불법도박 의혹에 '명백한 허위사실... 법적 책임 물을 것'</td><td style="color:#888780;font-size:10px;white-space:nowrap">스타한국 김연주</td><td class="mv">3,223분</td><td class="mv">55.1%</td><td class="mv">28.4%</td><td class="mv">6,044</td><td><span class="pt t-c" style="font-size:9px;">확산여지</span></td></tr>
+            <tr><td style="color:#c8c5bc;font-size:11px">10</td><td class="art-title">'적자' 부서 챙기려다 '흑자' 부서 뿔났다...삼진 협상 막판 쟁점된 '분배 비율'</td><td style="color:#888780;font-size:10px;white-space:nowrap">산업1부 홍인택</td><td class="mv">2,941분</td><td class="mv">52.3%</td><td class="mv">26.1%</td><td class="mv">4,837</td><td><span class="at-tag at-l">⊕ 관련기사 연결</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tc" id="t1">
+        <table class="at">
+          <thead><tr><th>#</th><th>제목</th><th>기자</th><th style="text-align:right">재순환율</th><th style="text-align:right">조회시간</th><th style="text-align:right">열독률</th><th style="text-align:right">조회수</th><th>다음 액션</th></tr></thead>
+          <tbody>
+            <tr><td style="color:#c8c5bc;font-size:11px">1</td><td class="art-title">귀엽다는 게 푸바오에게 득이 됐을까?</td><td style="color:#888780;font-size:10px">스타한국 정한병</td><td class="mv">63.4%</td><td class="mv">3,327분</td><td class="mv">58.2%</td><td class="mv">5,665</td><td><span class="at-tag at-f">✎ 후속기사 타이밍</span></td></tr>
+            <tr><td style="color:#c8c5bc;font-size:11px">2</td><td class="art-title">50년 전 집 주소가 입에서 줄줄..날 버린 한국에서 입양 가족 1000건</td><td style="color:#888780;font-size:10px">사회부 이재명</td><td class="mv">51.2%</td><td class="mv">30,385분</td><td class="mv">78.4%</td><td class="mv">10,182</td><td><span class="at-tag at-f">✎ 후속기사 타이밍</span></td></tr>
+            <tr><td style="color:#c8c5bc;font-size:11px">3</td><td class="art-title">강남서 시작된 '보수 결집'...오세훈 정조준</td><td style="color:#888780;font-size:10px">정치부 이서희</td><td class="mv">47.1%</td><td class="mv">5,537분</td><td class="mv">66.3%</td><td class="mv">6,151</td><td><span class="at-tag at-l">⊕ 관련기사 연결</span></td></tr>
+            <tr><td style="color:#c8c5bc;font-size:11px">4</td><td class="art-title">"숨도 못 쉬고 화장실도 못 가" 삼전 노조 파업 강행 의지</td><td style="color:#888780;font-size:10px">사회정책부 강지수</td><td class="mv">43.5%</td><td class="mv">9,433분</td><td class="mv">69.8%</td><td class="mv">6,144</td><td><span class="at-tag at-f">✎ 후속기사 타이밍</span></td></tr>
+            <tr><td style="color:#c8c5bc;font-size:11px">5</td><td class="art-title">"지금 이재명이 오만 짓을 다 하는데..." 사이보수 결집에 불꽃튀는 경남</td><td style="color:#888780;font-size:10px">정치부 김소희</td><td class="mv">44.8%</td><td class="mv">9,354분</td><td class="mv">71.2%</td><td class="mv">9,220</td><td><span class="at-tag at-l">⊕ 관련기사 연결</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tc" id="t2">
+        <div class="note-bar">조회수는 높지만 H-index 지표가 평균 이하인 기사입니다.</div>
+        <table class="at">
+          <thead><tr><th>#</th><th>제목</th><th>기자</th><th style="text-align:right">조회수</th><th style="text-align:right">조회시간</th><th style="text-align:right">열독률</th><th style="text-align:right">재순환율</th><th>다음 액션</th></tr></thead>
+          <tbody>
+            <tr class="warn"><td style="color:#c8c5bc;font-size:11px">1</td><td class="art-title">[백운산 오늘의 운세] 2026년 5월 18일</td><td style="color:#888780;font-size:10px">문화부 정예림</td><td class="mv">10,933</td><td class="mv">0:18</td><td class="mv">12.4%</td><td class="mv">8.1%</td><td><span class="at-tag at-i">! 도입부 검토</span></td></tr>
+            <tr class="warn"><td style="color:#c8c5bc;font-size:11px">2</td><td class="art-title">尹 최종의 결혼...친오빠 손 잡고 신부 입장 '뭉클'</td><td style="color:#888780;font-size:10px">스타한국 유수경</td><td class="mv">6,858</td><td class="mv">0:31</td><td class="mv">18.7%</td><td class="mv">14.3%</td><td><span class="at-tag at-i">! 도입부 검토</span></td></tr>
+            <tr class="warn"><td style="color:#c8c5bc;font-size:11px">3</td><td class="art-title">출근 안하고 북한산 입산 후 실종된 50대 여성, 28일 만에 숨진 채 발견</td><td style="color:#888780;font-size:10px">이슈365부 이소라</td><td class="mv">4,603</td><td class="mv">0:38</td><td class="mv">19.3%</td><td class="mv">9.7%</td><td><span class="at-tag at-i">! 도입부 검토</span></td></tr>
+            <tr class="warn"><td style="color:#c8c5bc;font-size:11px">4</td><td class="art-title">故 최진실 딸 최환희, 유재석 축의금 공개</td><td style="color:#888780;font-size:10px">스타한국 우다빈</td><td class="mv">13,593</td><td class="mv">0:44</td><td class="mv">21.3%</td><td class="mv">11.2%</td><td><span class="at-tag at-i">! 도입부 검토</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div id="tbl-box" class="anno-box"></div>
+  </div>
+  <div class="anno-row right">
+    <div class="anno-lbl">PV 순 정렬 → H-index 기반 탭 3개 개편 + 다음 액션 컬럼 신규<span class="sub">Top 10 기준 · 급상승 기사 행 강조</span></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const days=['5/5','5/6','5/7','5/8','5/9','5/10','5/11','5/12','5/13','5/14','5/15','5/16','5/17','5/18'];
+const baseOpt={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}}};
+
+new Chart(document.getElementById('chartPV'),{type:'line',
+  data:{labels:days,datasets:[
+    {data:[115,107,113,124,128,116,120,131,119,122,134,120,124,124],borderColor:'#1a1917',backgroundColor:'rgba(26,25,23,0.05)',fill:true,pointRadius:2,borderWidth:2,tension:0.35},
+    {data:[75,70,73,81,83,75,78,85,77,79,87,78,80,81],borderColor:'#4285f4',backgroundColor:'transparent',borderDash:[5,3],pointRadius:1.5,borderWidth:1.5,tension:0.35}
+  ]},
+  options:{...baseOpt,scales:{
+    x:{ticks:{font:{size:9},color:'#9a9690',maxTicksLimit:7},grid:{color:'rgba(0,0,0,0.04)'}},
+    y:{ticks:{font:{size:9},color:'#9a9690',callback:v=>v+'K'},grid:{color:'rgba(0,0,0,0.04)'},min:0}
+  }}
+});
+
+const srcC=['#0f6e56','#5dcaa5','#03c75a','#4285f4','#f4a400','#aaa9a5'];
+const srcN=['직접유입','한국일보','네이버','구글','다음','기타'];
+const srcPV=[
+  [42,46,40,50,53,45,48,54,47,51,56,50,53,54],
+  [18,19,17,21,22,19,20,22,20,21,23,20,21,22],
+  [28,26,29,24,23,26,24,23,21,20,21,19,18,17],
+  [15,17,15,18,20,17,20,21,20,23,24,23,26,29],
+  [21,20,21,20,18,20,20,18,18,17,18,17,17,15],
+  [9,9,8,9,9,8,9,9,9,8,9,8,8,9],
+];
+new Chart(document.getElementById('chartSrc'),{type:'line',
+  data:{labels:days,datasets:srcN.map((n,i)=>({
+    label:n,data:srcPV[i],borderColor:srcC[i],backgroundColor:'transparent',
+    pointRadius:i<3?2:1,borderWidth:i<3?2:1.5,tension:0.35,borderDash:i>=3?[4,3]:[]
+  }))},
+  options:{...baseOpt,scales:{
+    x:{ticks:{font:{size:9},color:'#9a9690',maxTicksLimit:8},grid:{color:'rgba(0,0,0,0.04)'}},
+    y:{ticks:{font:{size:9},color:'#9a9690',callback:v=>v+'K'},grid:{color:'rgba(0,0,0,0.04)'},min:0}
+  }}
+});
+
+function st(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  document.querySelectorAll('.tc').forEach((c,j)=>c.classList.toggle('active',j===i));
+}
+
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    function ab(id,el){
+      const p=document.getElementById(id).parentElement.getBoundingClientRect();
+      const r=el.getBoundingClientRect();
+      document.getElementById(id).style.cssText=`left:${r.left-p.left-4}px;top:${r.top-p.top-4}px;width:${r.width+8}px;height:${r.height+8}px;`;
+    }
+    ab('pv-box',document.getElementById('pv-row'));
+    ab('src-box',document.getElementById('src-card'));
+    ab('hi-box',document.getElementById('hi-row'));
+    const tP=document.querySelector('#tbl-box').parentElement.getBoundingClientRect();
+    const tR=document.getElementById('tab-row').getBoundingClientRect();
+    document.getElementById('tbl-box').style.cssText=`left:${tR.left-tP.left-4}px;top:${tR.top-tP.top-2}px;width:${tR.width+8}px;height:${tR.height+4}px;`;
+  },400);
+});
+</script>
+</body>
+</html>
